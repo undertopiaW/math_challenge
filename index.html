@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables for Theme */
+        :root {
+            --bg-body: #ffc282;
+            --bg-app: #262e36;
+            --bg-card: #313c47;
+            --accent: #f69c3a;
+            --text-main: #ffffff;
+            --text-sub: #a0a7af;
+        }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans Thai', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--bg-app);
+            padding: 40px 30px;
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            text-align: left;
+            border: none;
+            overflow: hidden;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--text-main); 
+            font-weight: 800;
+            margin-bottom: 5px;
+            margin-top: 10px;
+            font-size: 2.8em;
+            text-shadow: none;
+            line-height: 1.1;
+        }
+
+        h2 {
+            color: var(--accent); 
+            font-weight: 500;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+            letter-spacing: 0px;
+        }
+
+        /* --- MENU STYLES --- */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .menu-item {
+            background: var(--bg-card);
+            border: none;
+            border-radius: 20px;
+            padding: 24px 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-main);
+            box-shadow: none;
+        }
+
+        .menu-icon {
+            font-size: 3em;
+            margin-bottom: 12px;
+        }
+
+        .menu-item h3 {
+            margin: 0;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .menu-item:hover {
+            background: #3a4754;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .menu-item.selected {
+            background: var(--bg-card);
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+        
+        /* --- GAME AREA STYLES --- */
+        .game-area {
+            display: none;
+            text-align: center;
+            background: transparent; 
+            padding: 0;
+            border-radius: 0;
+            color: var(--text-main); 
+            box-shadow: none;
+            border: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        #countdown-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(38, 46, 54, 0.95);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            border-radius: 30px;
+            z-index: 10;
+        }
+
+        #countdown-overlay h2 {
+            margin-bottom: 15px;
+            margin-top: 15px;
+            font-size: 1.5em;
+        }
+
+        #countdown-text {
+            font-size: 6em;
+            color: var(--accent);
+            font-weight: 800;
+            animation: pulse 0.5s infinite alternate;
+            text-shadow: none;
+            margin-top: 30px;
+            margin-bottom: 60px;
+        }
+        
+        @keyframes pulse {
+            from { transform: scale(1); opacity: 1; }
+            to { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 1em;
+            font-weight: 500;
+            color: var(--accent);
+        }
+        
+        .game-controls {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .score-bar-container {
+            height: 6px; 
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            border: none;
+            display: block !important; 
+        }
+
+        #score-bar {
+            height: 100%;
+            width: 0%; 
+            background: var(--accent);
+            transition: width 0.1s linear;
+        }
+
+        #score-status { 
+            font-size: 1em;
+            font-weight: 700;
+            color: var(--text-main);
+            text-align: left;
+        }
+        
+        #question {
+            font-size: 4.5em; 
+            margin: 0 0 10px 0;
+            color: var(--text-main); 
+            font-weight: 800;
+            text-shadow: none;
+            letter-spacing: -2px;
+        }
+
+        .question-description {
+            font-size: 1em;
+            color: var(--text-sub);
+            margin-bottom: 30px;
+        }
+
+        .choices-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .choice-button {
+            background: var(--bg-card); 
+            color: var(--text-main);
+            padding: 24px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 2.2em; 
+            font-weight: 700;
+            transition: all 0.2s ease;
+            box-shadow: none;
+        }
+
+        .choice-button:hover:not(:disabled) {
+            background: #3e4c5b;
+            transform: scale(1.02);
+        }
+
+        .choice-button.correct {
+            background: var(--accent); 
+            color: var(--bg-app);
+        }
+        .choice-button.incorrect {
+            background: transparent; 
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        #feedback {
+            min-height: 25px;
+            font-weight: 700;
+            margin-top: 30px;
+            font-size: 1.2em;
+        }
+        
+        /* --- RESULT STYLES --- */
+        .results {
+            background: transparent;
+            color: var(--text-main);
+            padding: 0;
+            border-radius: 0;
+            border: none;
+            text-align: center;
+        }
+        
+        .results h2 {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .results p {
+            color: var(--text-sub);
+            margin: 5px 0;
+        }
+
+        #final-rank {
+            font-size: 6em;
+            font-weight: 800;
+            margin: 0px 0 10px 0;
+        }
+        
+        .rank-S { color: #f69c3a; text-shadow: none; } 
+        .rank-A { color: var(--text-main); text-shadow: none; } 
+        .rank-B { color: var(--text-main); text-shadow: none; } 
+        .rank-C { color: var(--text-sub); text-shadow: none; } 
+        .rank-D { color: var(--text-sub); text-shadow: none; } 
+        .rank-F { color: var(--text-sub); text-shadow: none; } 
+
+        .history-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: none;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: left;
+        }
+        
+        /* --- GRAPH STYLES --- */
+        #rank-graph-container {
+            position: relative;
+            width: 100%;
+            height: 180px; 
+            margin: 15px auto;
+            border: none;
+            background: transparent;
+        }
+        
+        .y-axis-label {
+            position: absolute;
+            left: -15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            width: 25px;
+            text-align: right;
+            opacity: 0.6;
+            color: var(--text-sub) !important;
+        }
+        
+        .y-axis-line {
+            position: absolute;
+            left: 20px;
+            width: calc(100% - 20px);
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+        }
+
+        #graph-line {
+            position: absolute;
+            top: 0;
+            left: 20px;
+            width: calc(100% - 20px);
+            height: 100%;
+            z-index: 10;
+            pointer-events: none; 
+        }
+        
+        .graph-point {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-left: -7px;
+            margin-top: -7px;
+            border: 3px solid var(--bg-card);
+            background-color: var(--accent) !important;
+            z-index: 20;
+            font-size: 0;
+            color: transparent;
+        }
+
+        .x-axis-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.8em;
+            width: 30px;
+            text-align: center;
+            margin-left: -15px;
+            color: var(--text-sub);
+        }
+
+        /* End Graph Styles */
+        
+        .menu-button {
+            background: transparent; 
+            color: var(--text-main);
+            padding: 16px 30px;
+            border: 2px solid var(--accent);
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: none;
+        }
+
+        .menu-button:hover {
+            background: var(--accent);
+            color: var(--bg-app);
+            transform: translateY(-2px);
+            box-shadow: none;
+        }
+
+        .menu-button.secondary {
+             background: transparent;
+             margin-top: 10px; 
+             font-size: 1em;
+             padding: 10px 20px;
+             border: none;
+             text-decoration: underline;
+             color: var(--text-sub);
+             align-self: center;
+             width: auto;
+        }
+        
+        .menu-button.secondary:hover {
+             background: transparent;
+             color: var(--accent);
+             transform: none;
+             box-shadow: none;
+        }
+
+        /* RESPONSIVE CSS for Mobile */
+        @media (max-width: 480px) {
+            body { padding: 0; background: var(--bg-app); }
+            .container {
+                padding: 40px 20px;
+                border-radius: 0;
+                box-shadow: none;
+                max-width: 100%;
+                min-height: 100vh;
+            }
+            .menu-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            #question { font-size: 3.5em; }
+            .choice-button { font-size: 1.8em; }
+        }
+</style>
+</head>
+<body>
+
+<div class="container" style="position: relative;">
+    
+    <div id="countdown-overlay">
+        <h2 style="color: var(--accent); text-align: center;"><span id="mode-to-start"></span></h2>
+        <div id="countdown-text">1</div>
+    </div>
+
+    <div id="main-menu">
+        <h1>Math Challenger</h1>
+        <h2>เลือกโหมดการเล่น</h2>
+        
+        <div class="menu-grid">
+            <div class="menu-item" id="mode-1" onclick="setMode(1)">
+                <div class="menu-icon">✚</div>
+                <h3>บวกหลักเดียว</h3>
+            </div>
+            <div class="menu-item" id="mode-2" onclick="setMode(2)">
+                <div class="menu-icon">1⃣0⃣</div>
+                <h3>เติมให้ครบ 10</h3>
+            </div>
+            <div class="menu-item" id="mode-3" onclick="setMode(3)">
+                <div class="menu-icon">✚✚</div>
+                <h3>บวกสองหลัก</h3>
+            </div>
+            <div class="menu-item" id="mode-4" onclick="setMode(4)">
+                <div class="menu-icon">1⃣0⃣0⃣</div>
+                <h3>เติมให้ครบ 100</h3>
+            </div>
+            <div class="menu-item" id="mode-5" onclick="setMode(5)">
+                <div class="menu-icon">✖</div>
+                <h3>คูณหลักเดียว</h3>
+            </div>
+            <div class="menu-item" id="mode-7" onclick="setMode(7)">
+                <div class="menu-icon">÷</div>
+                <h3>หาร</h3>
+            </div>
+            <div class="menu-item" id="mode-8" onclick="setMode(8)">
+                <div class="menu-icon">+ -</div>
+                <h3>บวกลบ</h3>
+            </div>
+            <div class="menu-item" id="mode-9" onclick="setMode(9)">
+                <div class="menu-icon">×÷</div>
+                <h3>คูณหาร</h3>
+            </div>
+            <div class="menu-item" id="mode-10" onclick="setMode(10)">
+                <div class="menu-icon">+ - × ÷ </div>
+                <h3>╰‿╯ บวกลบคูณหาร</h3>
+            </div>
+            <div class="menu-item" id="mode-6" onclick="setMode(6)">
+                <div class="menu-icon">％</div>
+                <h3>คูณเปอร์เซ็นต์</h3>
+            </div>
+        </div>
+
+    </div>
+
+<div class="game-area" id="game-area">
+        <div class="game-controls">
+            <div class="game-header">
+                <span id="score-status">Score: 0</span>
+                <span>Solved: <span id="current-correct-count">0</span>/<span id="total-q-count">10</span></span>
+            </div>
+            <button class="menu-button secondary" onclick="resetGame()">กลับสู่เมนูหลัก</button>
+        </div>
+        
+        <div class="score-bar-container">
+            <div id="score-bar"></div>
+        </div>
+        
+        <div id="question">a + b = ?</div>
+        <p class="question-description">เลือกคำตอบที่ถูกต้อง:</p>
+        
+        <div class="choices-grid" id="choices-container">
+            </div>
+        
+        <div id="feedback"></div>
+    </div>
+    
+    <div class="results" id="results-area" style="display:none;">
+        <h2>สรุปผลการเล่น 🎉</h2>
+        <p>คุณตอบถูก: <span id="final-correct">0</span> ข้อ จาก <span id="final-total">0</span> ข้อ</p>
+        <p style="font-size: 1.5em; font-weight: 700; margin-top: 15px;">ระดับของคุณ (Rank):</p>
+        <div id="final-rank" class="rank-F">F</div>
+        <p style="font-size: 0.9em; color: #8b4b8c;">คะแนนสุดท้าย: <span id="final-score">0</span> / <span id="final-max-score">0</span></p>
+
+        <div class="history-section">
+            <h3 style="color: #8b4b8c; margin-bottom: 15px;">ประวัติระดับ (Rank History)</h3>
+            
+            <div id="rank-graph-container">
+                <div class="y-axis-label" style="top: 5px; color: #ffd700;">S</div>
+                <div class="y-axis-line" style="top: 10%;"></div>
+
+                <div class="y-axis-label" style="top: 35px; color: #87ceeb;">A</div>
+                <div class="y-axis-line" style="top: 30%;"></div>
+
+                <div class="y-axis-label" style="top: 65px; color: #98fb98;">B</div>
+                <div class="y-axis-line" style="top: 50%;"></div>
+                
+                <div class="y-axis-label" style="top: 95px; color: #ffb347;">C</div>
+                <div class="y-axis-line" style="top: 70%;"></div>
+                
+                <div class="y-axis-label" style="top: 125px; color: #dda0dd;">D</div>
+                <div class="y-axis-line" style="top: 90%;"></div>
+
+                <canvas id="graph-line"></canvas>
+                <div id="graph-points-container">
+                    </div>
+            </div>
+
+        </div>
+        
+        <button class="menu-button" style="margin-top: 25px;" onclick="resetGame()"> กลับเมนูหลัก </button>
+    </div>
+</div>
+
+<script>
+    // --- Global Variables ---
+    let currentMode = 0;
+    let maxQuestions = 10; 
+    let currentQuestionIndex = 0;
+    let currentScore = 0; 
+    let maxPossibleScore = 0; 
+    let correctAnswer = 0;
+    let correctCount = 0;
+    let timeStart;
+    
+    // --- Audio Context for Sound Effects ---
+    let audioContext;
+    
+    function initAudio() {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+    }
+    
+    function playCorrectSound() {
+        initAudio();
+        
+        // Create multiple oscillators for a richer "bling" sound
+        const frequencies = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        const delays = [0, 0.05, 0.1, 0.15];
+        
+        frequencies.forEach((freq, index) => {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + delays[index]);
+            oscillator.type = 'sine';
+            
+            // Create a bell-like envelope
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime + delays[index]);
+            gainNode.gain.linearRampToValueAtTime(0.4, audioContext.currentTime + delays[index] + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + delays[index] + 0.8);
+            
+            oscillator.start(audioContext.currentTime + delays[index]);
+            oscillator.stop(audioContext.currentTime + delays[index] + 0.8);
+        });
+        
+        // Add a subtle high-frequency sparkle
+        const sparkle = audioContext.createOscillator();
+        const sparkleGain = audioContext.createGain();
+        
+        sparkle.connect(sparkleGain);
+        sparkleGain.connect(audioContext.destination);
+        
+        sparkle.frequency.setValueAtTime(2093, audioContext.currentTime + 0.1); // C7
+        sparkle.type = 'sine';
+        
+        sparkleGain.gain.setValueAtTime(0, audioContext.currentTime + 0.1);
+        sparkleGain.gain.linearRampToValueAtTime(0.2, audioContext.currentTime + 0.12);
+        sparkleGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+        
+        sparkle.start(audioContext.currentTime + 0.1);
+        sparkle.stop(audioContext.currentTime + 0.5);
+    }
+    
+    function playIncorrectSound() {
+        initAudio();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(220, audioContext.currentTime); // A3
+        oscillator.frequency.setValueAtTime(196, audioContext.currentTime + 0.15); // G3
+        
+        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.3);
+    }
+    
+    // --- DOM Elements ---
+    const mainMenu = document.getElementById('main-menu');
+    const gameArea = document.getElementById('game-area');
+    const resultsArea = document.getElementById('results-area');
+    const totalQCount = document.getElementById('total-q-count');
+    const currentCorrectCount = document.getElementById('current-correct-count');
+    const scoreStatusEl = document.getElementById('score-status'); 
+    const scoreBar = document.getElementById('score-bar'); 
+    const questionEl = document.getElementById('question');
+    const choicesContainer = document.getElementById('choices-container');
+    const feedbackEl = document.getElementById('feedback');
+    const countdownOverlay = document.getElementById('countdown-overlay');
+    const countdownText = document.getElementById('countdown-text');
+    const modeToStartEl = document.getElementById('mode-to-start');
+    const finalRankEl = document.getElementById('final-rank');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalMaxScoreEl = document.getElementById('final-max-score');
+    const historyModeNameEl = document.getElementById('history-mode-name');
+    const graphContainer = document.getElementById('rank-graph-container');
+    const graphCanvas = document.getElementById('graph-line');
+    const graphPointsContainer = document.getElementById('graph-points-container');
+
+    
+    // --- Constants ---
+    const TIME_K = 3; 
+    const INCORRECT_PENALTY = -2; 
+    
+    // Mode-specific configuration (Difficulty, Expected Time, Base Score)
+    const MODE_CONFIG = {
+        1: { name: "บวกหลักเดียว (a + b)", T_exp: 3, B: 10 },
+        2: { name: "เติมให้ครบ 10 (a + ? = 10)", T_exp: 4, B: 12 },
+        3: { name: "บวกสองหลัก (ab + cd)", T_exp: 6, B: 15 },
+        4: { name: "เติมให้ครบ 100 (a + ? = 100)", T_exp: 7, B: 18 },
+        5: { name: "คูณหลักเดียว (a x b)", T_exp: 8, B: 20 },
+        6: { name: "คูณเปอร์เซ็นต์ (X% ของ Y)", T_exp: 10, B: 25 },
+        7: { name: "การหาร (ลงตัว)", T_exp: 8, B: 20 },
+        8: { name: "โหมดผสม: บวกลบ", T_exp: 6, B: 15 },
+        9: { name: "โหมดผสม: คูณหาร", T_exp: 9, B: 22 },
+        10: { name: "โหมดผสม: ทุกแบบ", T_exp: 10, B: 25 }
+    };
+
+    const RANK_Y_MAP = {
+        'S': 10, 'A': 30, 'B': 50, 'C': 70, 'D': 90, 'F': 90
+    };
+    
+    // --- Scoring Functions ---
+    function calculateScore(mode, timeUsed, isCorrect) {
+        if (!isCorrect) {
+            return INCORRECT_PENALTY; 
+        }
+
+        const config = MODE_CONFIG[mode];
+        const T_exp = config.T_exp;
+        const B = config.B;
+        
+        let factor = (T_exp - timeUsed + TIME_K) / T_exp;
+        
+        const scoreChange = Math.round(B * factor);
+        return scoreChange;
+    }
+    
+    // --- Rank Logic (Version 10 - 80% for S rank) ---
+    function getRank(totalScore, maxScore) {
+        if (maxScore === 0) return { rank: 'F', colorClass: 'rank-F', scoreVal: 0 };
+        
+        const scoreRatio = (totalScore / maxScore) * 100;
+
+        // *** Version 10: S rank at 80% ***
+        if (scoreRatio >= 80) return { rank: 'S', colorClass: 'rank-S', scoreVal: totalScore }; // 80%
+        if (scoreRatio >= 70) return { rank: 'A', colorClass: 'rank-A', scoreVal: totalScore }; // 70%
+        if (scoreRatio >= 50) return { rank: 'B', colorClass: 'rank-B', scoreVal: totalScore }; // 50%
+        if (scoreRatio >= 30) return { rank: 'C', colorClass: 'rank-C', scoreVal: totalScore }; // 30%
+        if (scoreRatio >= 15) return { rank: 'D', colorClass: 'rank-D', scoreVal: totalScore }; // 15%
+        return { rank: 'F', colorClass: 'rank-F', scoreVal: totalScore }; // < 15%
+    }
+    
+    // --- History Logic (Unchanged) ---
+    const STORAGE_KEY = 'mathChallengerRankHistoryV2';
+    const MAX_HISTORY = 8; 
+    
+    function loadRankHistory() {
+        try {
+            const history = localStorage.getItem(STORAGE_KEY);
+            return history ? JSON.parse(history) : {};
+        } catch (e) {
+            console.error("Could not load rank history:", e);
+            return {};
+        }
+    }
+
+    function saveRankResult(modeId, rankObj) {
+        const historyData = loadRankHistory();
+        const modeKey = `mode_${modeId}`;
+        
+        if (!historyData[modeKey]) {
+            historyData[modeKey] = [];
+        }
+        
+        historyData[modeKey].unshift(rankObj); 
+        if (historyData[modeKey].length > MAX_HISTORY) {
+            historyData[modeKey].pop();
+        }
+        
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(historyData));
+        } catch (e) {
+            console.error("Could not save rank history:", e);
+        }
+    }
+    
+    function displayRankGraph(modeId) {
+        const historyData = loadRankHistory();
+        const modeKey = `mode_${modeId}`;
+        const history = (historyData[modeKey] || []).slice().reverse(); 
+        
+        graphPointsContainer.innerHTML = '';
+        
+        const dataLength = history.length;
+        if (dataLength < 1) {
+            graphPointsContainer.innerHTML = '<p style="color: #8b4b8c; font-size: 1em; text-align: center; padding-top: 50px;">ยังไม่มีประวัติการเล่นโหมดนี้</p>';
+            drawGraphLine([]);
+            return;
+        }
+
+        const pointCoordinates = [];
+        const graphWidth = graphContainer.offsetWidth; 
+        
+        history.forEach((rankObj, index) => {
+            const rank = rankObj.rank;
+            const yPercent = RANK_Y_MAP[rank];
+            const xPercent = (dataLength > 1) ? (index / (dataLength - 1)) * 100 : 50; 
+            
+            pointCoordinates.push({ x: xPercent, y: yPercent, rank: rank });
+
+            const pointEl = document.createElement('div');
+            pointEl.classList.add('graph-point', rankObj.colorClass);
+            pointEl.textContent = rank;
+            pointEl.style.left = `${xPercent}%`;
+            pointEl.style.top = `${yPercent}%`;
+            graphPointsContainer.appendChild(pointEl);
+            
+            const xLabelEl = document.createElement('div');
+            xLabelEl.classList.add('x-axis-label');
+            xLabelEl.textContent = `${index + 1}`; 
+            xLabelEl.style.left = `${xPercent}%`;
+            graphPointsContainer.appendChild(xLabelEl);
+        });
+
+        drawGraphLine(pointCoordinates);
+    }
+
+    function drawGraphLine(coords) {
+        const ctx = graphCanvas.getContext('2d');
+        const width = graphCanvas.width = graphContainer.offsetWidth;
+        const height = graphCanvas.height = graphContainer.offsetHeight;
+        
+        ctx.clearRect(0, 0, width, height);
+
+        if (coords.length < 2) return;
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#f69c3a'; 
+        ctx.lineWidth = 3;
+        
+        const startX = coords[0].x * width / 100;
+        const startY = coords[0].y * height / 100;
+        ctx.moveTo(startX, startY);
+        
+        coords.forEach((point, index) => {
+            if (index > 0) {
+                const x = point.x * width / 100;
+                const y = point.y * height / 100;
+                
+                const prevX = coords[index - 1].x * width / 100;
+                const prevY = coords[index - 1].y * height / 100;
+                const cpX = (prevX + x) / 2;
+                
+                ctx.quadraticCurveTo(prevX, prevY, cpX, y);
+                ctx.lineTo(x, y);
+            }
+        });
+
+        ctx.stroke();
+    }
+    
+    // --- Game Flow Functions ---
+
+    function setMode(mode) {
+        initAudio(); // Unlock audio context on first interaction
+        
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.classList.remove('selected');
+        });
+
+        currentMode = mode;
+        document.getElementById(`mode-${mode}`).classList.add('selected');
+        
+        const config = MODE_CONFIG[mode];
+        maxPossibleScore = config.B * maxQuestions * (1 + (TIME_K / config.T_exp)); 
+        
+        startCountdown(mode);
+    }
+    
+    function startCountdown(mode) {
+        mainMenu.style.display = 'none';
+        gameArea.style.display = 'none';
+        resultsArea.style.display = 'none';
+        
+        countdownOverlay.style.display = 'flex';
+        // modeToStartEl.textContent = MODE_CONFIG[mode].name;
+        
+        let count = 3; 
+        countdownText.textContent = count;
+        
+        const countdownTimer = setInterval(() => {
+            count--;
+            if (count > 0) {
+                countdownText.textContent = count;
+            } else if (count === 0) {
+                countdownText.textContent = 'GO!';
+            } else {
+                clearInterval(countdownTimer);
+                countdownOverlay.style.display = 'none';
+                startGame();
+            }
+        }, 750);
+    }
+    
+    function startGame() {
+        currentQuestionIndex = 0;
+        currentScore = 0; 
+        correctCount = 0;
+        
+        mainMenu.style.display = 'none';
+        gameArea.style.display = 'block';
+        totalQCount.textContent = maxQuestions;
+        currentCorrectCount.textContent = correctCount;
+        updateScoreUI(); 
+        
+        nextQuestion();
+    }
+    
+    /** สร้างโจทย์และคำตอบที่ถูกต้อง */
+    function generateQuestion(mode) {
+        let num1, num2, questionText, answer, dummyAnswers = [];
+
+        let logicMode = mode;
+        if (mode === 8) logicMode = Math.random() < 0.5 ? 'add' : 'sub';
+        else if (mode === 9) logicMode = Math.random() < 0.5 ? 5 : 7;
+        else if (mode === 10) {
+            const options = ['add', 'sub', 5, 7];
+            logicMode = options[Math.floor(Math.random() * options.length)];
+        }
+
+        switch(logicMode) {
+            case 1: 
+                num1 = Math.floor(Math.random() * 9) + 1;
+                num2 = Math.floor(Math.random() * 9) + 1;
+                questionText = `${num1} + ${num2} = ?`;
+                answer = num1 + num2;
+                dummyAnswers = generateDummyAnswers(answer, 3, 2, 18);
+                break;
+            case 'add': 
+                if (Math.random() < 0.5) {
+                    num1 = Math.floor(Math.random() * 9) + 1;
+                    num2 = Math.floor(Math.random() * 9) + 1;
+                } else {
+                    num1 = Math.floor(Math.random() * 90) + 10;
+                    num2 = Math.floor(Math.random() * 90) + 10;
+                }
+                questionText = `${num1} + ${num2} = ?`;
+                answer = num1 + num2;
+                dummyAnswers = generateDummyAnswers(answer, 3, 2, 198);
+                break;
+            case 'sub': 
+                if (Math.random() < 0.5) {
+                    num1 = Math.floor(Math.random() * 18) + 2; 
+                    num2 = Math.floor(Math.random() * (num1 - 1)) + 1; 
+                } else {
+                    num1 = Math.floor(Math.random() * 90) + 20; 
+                    num2 = Math.floor(Math.random() * (num1 - 10)) + 10; 
+                }
+                questionText = `${num1} - ${num2} = ?`;
+                answer = num1 - num2;
+                dummyAnswers = generateDummyAnswers(answer, 3, 1, 99);
+                break;
+            case 2: 
+                num1 = Math.floor(Math.random() * 9) + 1; 
+                num2 = 10 - num1;
+                questionText = `${num1} + ? = 10`;
+                answer = num2;
+                dummyAnswers = generateDummyAnswers(answer, 3, 1, 9);
+                break;
+            case 3: 
+                num1 = Math.floor(Math.random() * 90) + 10;
+                num2 = Math.floor(Math.random() * 90) + 10;
+                questionText = `${num1} + ${num2} = ?`;
+                answer = num1 + num2;
+                dummyAnswers = generateDummyAnswers(answer, 3, 20, 198);
+                break;
+            case 4: 
+                num1 = Math.floor(Math.random() * 90) + 10; 
+                num2 = 100 - num1;
+                questionText = `${num1} + ? = 100`;
+                answer = num2;
+                dummyAnswers = generateDummyAnswers(answer, 3, 1, 99);
+                break;
+            case 5: 
+                num1 = Math.floor(Math.random() * 9) + 1;
+                num2 = Math.floor(Math.random() * 9) + 1;
+                questionText = `${num1} x ${num2} = ?`;
+                answer = num1 * num2;
+                dummyAnswers = generateDummyAnswers(answer, 3, 1, 81);
+                break;
+            case 6: 
+                let percentFactorInt = Math.floor(Math.random() * 21); 
+                num1 = percentFactorInt / 10;
+                let multipleOfTen = (Math.floor(Math.random() * 9) + 1) * 10; 
+                num2 = multipleOfTen;
+                questionText = `${(num1 * 100)}% ของ ${num2} คือ ?`; 
+                answer = num1 * num2;
+                dummyAnswers = generateDummyAnswers(answer, 3, 0, 180); 
+                break;
+            case 7:
+                let divisor = Math.floor(Math.random() * 8) + 2; 
+                answer = Math.floor(Math.random() * 9) + 1; 
+                let dividend = divisor * answer;
+                questionText = `${dividend} ÷ ${divisor} = ?`;
+                dummyAnswers = generateDummyAnswers(answer, 3, 1, 9);
+                break;
+            default:
+                questionText = "เลือกโหมดเพื่อเริ่มเล่น";
+                answer = 0;
+        }
+
+        questionEl.textContent = questionText;
+        correctAnswer = answer;
+        timeStart = Date.now();
+        
+        renderChoices(answer, dummyAnswers);
+    }
+    
+    function generateDummyAnswers(correctAnswer, count, minVal, maxVal) {
+        const dummy = new Set();
+        let attempts = 0;
+        const maxAttempts = 100;
+
+        while (dummy.size < count && attempts < maxAttempts) {
+            let val = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+            if (val !== correctAnswer && !dummy.has(val)) {
+                dummy.add(val);
+            }
+            attempts++;
+        }
+        return Array.from(dummy);
+    }
+
+    function renderChoices(correctAnswer, dummyAnswers) {
+        choicesContainer.innerHTML = ''; 
+        
+        const allAnswers = [...dummyAnswers, correctAnswer];
+        allAnswers.sort(() => Math.random() - 0.5); 
+
+        allAnswers.forEach(ans => {
+            const button = document.createElement('button');
+            button.classList.add('choice-button');
+            button.textContent = ans;
+            button.onclick = () => checkAnswer(ans);
+            choicesContainer.appendChild(button);
+        });
+    }
+
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex > maxQuestions) {
+            endGame();
+            return;
+        }
+        
+        currentCorrectCount.textContent = correctCount;
+        document.getElementById('total-q-count').textContent = maxQuestions;
+        
+        feedbackEl.textContent = '';
+        generateQuestion(currentMode); 
+        
+        document.querySelectorAll('.choice-button').forEach(btn => {
+            btn.classList.remove('correct', 'incorrect');
+            btn.disabled = false;
+        });
+    }
+
+
+    function checkAnswer(userAnswer) {
+        document.querySelectorAll('.choice-button').forEach(btn => btn.disabled = true);
+
+        const timeTaken = (Date.now() - timeStart) / 1000;
+        const isCorrect = userAnswer === correctAnswer;
+        
+        const scoreChange = calculateScore(currentMode, timeTaken, isCorrect);
+        
+        let selectedButton = null;
+        document.querySelectorAll('.choice-button').forEach(btn => {
+            if (parseInt(btn.textContent) === userAnswer) {
+                selectedButton = btn;
+            }
+            if (parseInt(btn.textContent) === correctAnswer) {
+                btn.classList.add('correct');
+            }
+        });
+        
+        if (isCorrect) {
+            correctCount++;
+            updateScore(scoreChange);
+            feedbackEl.textContent = `✅ ถูกต้อง! (${scoreChange > 0 ? '+' : ''}${scoreChange} คะแนน)`;
+            feedbackEl.style.color = '#98fb98';
+            if (selectedButton) selectedButton.classList.add('correct');
+            playCorrectSound(); // Play correct sound
+        } else {
+            updateScore(scoreChange);
+            feedbackEl.textContent = `❌ ผิด! คำตอบคือ ${correctAnswer} (${scoreChange} คะแนน)`;
+            feedbackEl.style.color = '#ffb6c1';
+            if (selectedButton) selectedButton.classList.add('incorrect');
+            playIncorrectSound(); // Play incorrect sound
+        }
+        
+        setTimeout(nextQuestion, 400); 
+    }
+    
+    function updateScore(change) {
+        currentScore = Math.max(0, currentScore + change); 
+        updateScoreUI();
+    }
+
+    function updateScoreUI() {
+        scoreStatusEl.textContent = `Score: ${currentScore} / ${Math.round(maxPossibleScore)}`;
+        
+        const width = (currentScore / maxPossibleScore) * 100;
+        scoreBar.style.width = Math.min(100, width) + '%';
+        
+        // Color update based on Version 10 rank thresholds
+        if (width < 15) {
+            scoreBar.style.backgroundColor = '#F44336'; // F (< 15%)
+        } else if (width < 30) {
+            scoreBar.style.backgroundColor = '#999'; // D (15% to 29%)
+        } else if (width < 50) {
+            scoreBar.style.backgroundColor = '#FFA500'; // C (30% to 49%)
+        } else if (width < 70) {
+            scoreBar.style.backgroundColor = '#3CB371'; // B (50% to 69%)
+        } else if (width < 80) {
+            scoreBar.style.backgroundColor = '#1E90FF'; // A (70% to 79%)
+        } else {
+            scoreBar.style.backgroundColor = '#FFD700'; // S (>= 80%)
+        }
+    }
+    
+    function endGame() {
+        gameArea.style.display = 'none';
+        resultsArea.style.display = 'block';
+        
+        const finalScore = Math.floor(currentScore); 
+        const totalQuestionsPlayed = maxQuestions;
+        const rankObj = getRank(finalScore, maxPossibleScore); 
+        
+        // Update results display
+        document.getElementById('final-correct').textContent = correctCount;
+        document.getElementById('final-total').textContent = totalQuestionsPlayed;
+        finalScoreEl.textContent = finalScore;
+        finalMaxScoreEl.textContent = Math.round(maxPossibleScore);
+        
+        // Update Rank Display
+        finalRankEl.textContent = rankObj.rank;
+        finalRankEl.className = 'rank-' + rankObj.rank; 
+        
+        // Save and Display History Graph
+        saveRankResult(currentMode, rankObj);
+        
+        setTimeout(() => {
+             displayRankGraph(currentMode);
+        }, 50);
+    }
+    
+    function resetGame() {
+        currentMode = 0;
+        currentQuestionIndex = 0; 
+        currentScore = 0;
+        maxPossibleScore = 0;
+        mainMenu.style.display = 'block';
+        gameArea.style.display = 'none';
+        resultsArea.style.display = 'none';
+        countdownOverlay.style.display = 'none'; 
+        updateScoreUI(); 
+        
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.classList.remove('selected');
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateScoreUI();
+        window.addEventListener('resize', () => {
+             if(resultsArea.style.display === 'block' && currentMode !== 0) {
+                 displayRankGraph(currentMode);
+             }
+        });
+    });
+</script>
+
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98d63654159bd32d',t:'MTc2MDI2ODA3MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
